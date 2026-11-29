@@ -2936,10 +2936,12 @@
         parModal.classList.remove('open');
       }
 
-      function openDeleteConfirmation(id, trigger, recordType) {
+      function openDeleteConfirmation(id, trigger, recordType, customLabel) {
         pendingDelete = { id, recordType };
         deleteTrigger = trigger;
-        deleteConfirmMessage.textContent = `Delete this ${recordType} record?`;
+        deleteConfirmMessage.textContent = customLabel
+          ? `Delete ${customLabel}?`
+          : `Delete this ${recordType} record?`;
         deleteConfirmOverlay.classList.add('open');
         deleteConfirmOverlay.setAttribute('aria-hidden', 'false');
         deleteConfirmCancel.focus();
@@ -3060,6 +3062,24 @@
         if (!pendingDelete) return;
         const { id, recordType } = pendingDelete;
         closeDeleteConfirmation(false);
+        if (recordType === 'USER') {
+          const token = await getFreshAccessToken();
+          const res = await fetch('/api/admin/users', {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ userId: id })
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            alert(payload.error || 'Unable to delete account.');
+            return;
+          }
+          await fetchAdminUsers();
+          return;
+        }
         if (recordType === 'ICS') {
           const { error } = await supabaseClient.from('ics_records').delete().eq('id', id);
           if (error) {
@@ -3477,7 +3497,7 @@
               <td>${esc(createdDate)}</td>
               <td>
                 <div class="row-actions" style="justify-content:flex-end;">
-                  ${isSelf ? '' : `<button class="row-btn ${u.is_active ? 'danger' : ''}" data-toggle-user="${esc(u.id)}" data-next-active="${u.is_active ? 'false' : 'true'}" title="${u.is_active ? 'Deactivate' : 'Activate'}"><i class="fas ${u.is_active ? 'fa-user-slash' : 'fa-user-check'}"></i></button>`}
+                  ${isSelf ? '' : `<button class="row-btn ${u.is_active ? 'danger' : ''}" data-toggle-user="${esc(u.id)}" data-next-active="${u.is_active ? 'false' : 'true'}" title="${u.is_active ? 'Deactivate' : 'Activate'}"><i class="fas ${u.is_active ? 'fa-user-slash' : 'fa-user-check'}"></i></button><button class="row-btn danger" data-delete-user="${esc(u.id)}" data-user-email="${esc(u.email)}" title="Delete Account"><i class="fas fa-trash"></i></button>`}
                 </div>
               </td>`;
             adminUsersTableBody.appendChild(tr);
@@ -3599,6 +3619,14 @@
 
       if (adminUsersTableBody) {
         adminUsersTableBody.addEventListener('click', async (e) => {
+          const deleteBtn = e.target.closest('[data-delete-user]');
+          if (deleteBtn && isAdmin) {
+            const userId = deleteBtn.getAttribute('data-delete-user');
+            const userEmail = deleteBtn.getAttribute('data-user-email') || 'this account';
+            openDeleteConfirmation(userId, deleteBtn, 'USER', `account (${userEmail})`);
+            return;
+          }
+
           const toggleBtn = e.target.closest('[data-toggle-user]');
           if (!toggleBtn || !isAdmin) return;
 

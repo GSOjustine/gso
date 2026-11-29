@@ -186,7 +186,7 @@ create table if not exists public.ics_records (
   item_no text not null check (char_length(trim(item_no)) between 1 and 100),
   estimated_useful_life text not null check (char_length(trim(estimated_useful_life)) between 1 and 100),
   price numeric(14, 2) not null check (price >= 0),
-  created_by uuid not null default auth.uid() references auth.users(id) on delete restrict,
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
   updated_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -249,7 +249,7 @@ create table if not exists public.par_records (
   property_number text not null check (char_length(trim(property_number)) between 1 and 100),
   date_acquired date not null,
   amount numeric(14, 2) not null check (amount >= 0),
-  created_by uuid not null default auth.uid() references auth.users(id) on delete restrict,
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
   updated_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -306,7 +306,7 @@ create trigger trg_par_before_update
 create table if not exists public.audit_logs (
   id bigint generated always as identity primary key,
   actor_id uuid references auth.users(id) on delete set null,
-  action text not null check (action in ('INSERT', 'UPDATE', 'DELETE', 'ADMIN_CREATE_USER', 'ADMIN_UPDATE_USER')),
+  action text not null check (action in ('INSERT', 'UPDATE', 'DELETE', 'ADMIN_CREATE_USER', 'ADMIN_UPDATE_USER', 'ADMIN_DELETE_USER')),
   table_name text not null,
   record_id text,
   details jsonb not null default '{}'::jsonb,

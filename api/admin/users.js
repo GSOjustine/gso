@@ -13,12 +13,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 export default async function handler(req, res) {
   setApiSecurityHeaders(res);
 
-  if (req.method !== 'GET' && req.method !== 'PATCH') {
-    res.setHeader('Allow', 'GET, PATCH');
+  if (req.method !== 'GET' && req.method !== 'PATCH' && req.method !== 'DELETE') {
+    res.setHeader('Allow', 'GET, PATCH, DELETE');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  if (req.method === 'PATCH' && !enforceSameOrigin(req, res)) return;
+  if ((req.method === 'PATCH' || req.method === 'DELETE') && !enforceSameOrigin(req, res)) return;
 
   const ip = getClientIp(req);
   if (!checkRateLimit(`admin-users:${ip}`, 60, 15 * 60 * 1000)) {
@@ -55,7 +55,51 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid user identifier.' });
   }
   if (userId === caller.id) {
-    return res.status(400).json({ error: 'You cannot deactivate or demote your own active admin account.' });
+    return res.status(400).json({ error: 'You cannot modify or delete your own active admin account.' });
+  }
+
+  if (req.method === 'DELETE') {
+    try {
+      const { data: targetProfile, error: lookupErr } = await supabaseAdmin
+        .from('profiles')
+        .select('id, email, full_name, role')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (lookupErr) {
+        return res.status(500).json({ error: 'Unable to look up account.' });
+      }
+      if (!targetProfile) {
+        return res.status(404).json({ error: 'User account not found.' });
+      }
+
+      // Immediately revoke active DB access via RLS before deleting auth user
+      await supabaseAdmin.from('profiles').update({ is_active: false }).eq('id', userId);
+      await supabaseAdmin.auth.admin.updateUserById(userId, { ban_duration: '876000h' }).catch(() => {});
+
+      const { error: deleteErr } = await supabaseAdmin.auth.admin.deleteUser(userId);
+      if (deleteErr) {
+        return res.status(409).json({
+          error: 'Unable to delete this user. Make sure migration 003_allow_user_delete.sql has been applied in Supabase.'
+        });
+      }
+
+      await supabaseAdmin.from('audit_logs').insert({
+        actor_id: caller.id,
+        action: 'ADMIN_DELETE_USER',
+        table_name: 'profiles',
+        record_id: userId,
+        details: {
+          email: targetProfile.email,
+          full_name: targetProfile.full_name,
+          role: targetProfile.role
+        }
+      });
+
+      return res.status(200).json({ deletedUserId: userId });
+    } catch {
+      return res.status(500).json({ error: 'Unexpected error while deleting account.' });
+    }
   }
 
   const updates = {};
