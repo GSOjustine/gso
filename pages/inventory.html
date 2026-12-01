@@ -2581,7 +2581,13 @@
           }
 
           if (err) {
-            icsError.textContent = 'Unable to save ICS record. Please check your input.';
+            const custodianColumns = ['custodian_name', 'custodian_office', 'custodian_position'];
+            const missingCustodianColumns = ['PGRST204', '42703'].includes(err.code)
+              && custodianColumns.some((column) => err.message.includes(column));
+
+            icsError.textContent = missingCustodianColumns
+              ? 'The database is missing the new ICS Name, Office, and Position fields. Run supabase/migrations/004_add_ics_custodian_fields.sql in your Supabase SQL Editor, then try again.'
+              : `Unable to save ICS record: ${err.message || 'An unexpected database error occurred.'}`;
             return;
           }
 
