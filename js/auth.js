@@ -17,7 +17,7 @@
     try {
       const ctx = await window.gsoSupabase.getAuthenticatedUserContext();
       if (ctx) {
-        window.location.replace('pages/inventory.html');
+        window.location.replace('/inventory');
       }
     } catch {
       // Leave user on login page if config isn't loaded yet
@@ -85,7 +85,7 @@
       }
 
       failedAttempts = 0;
-      window.location.href = 'pages/inventory.html';
+      window.location.href = '/inventory';
     } catch (err) {
       errorEl.textContent = err?.message || 'Unable to sign in right now. Please try again.';
     } finally {
