@@ -3285,9 +3285,12 @@
 
               <table class="sig-table">
                 <tr>
+                  <th scope="col">Received by:</th>
+                  <th scope="col">Received from:</th>
+                </tr>
+                <tr>
                   <td>
                     <div class="sig-block">
-                      <div class="sig-label">Received by:</div>
                       <div class="sig-name-line">
                         <span>${esc(r.name || '')}</span>
                       </div>
@@ -3301,7 +3304,6 @@
                   </td>
                   <td>
                     <div class="sig-block">
-                      <div class="sig-label">Received from:</div>
                       <div class="sig-name-line">
                         <span>RELITO V. BAUTISTA</span>
                       </div>
@@ -3432,6 +3434,16 @@
                 margin-top: 15px;
                 border: 2px solid #000;
               }
+              table.sig-table th {
+                width: 50%;
+                padding: 8px;
+                border: 1px solid #000;
+                background-color: #f2f2f2;
+                font-size: 11pt;
+                font-weight: bold;
+                text-align: center;
+                vertical-align: middle;
+              }
               table.sig-table td {
                 width: 50%;
                 vertical-align: top;
@@ -3442,12 +3454,7 @@
               
               .sig-block {
                 padding: 5px 0;
-              }
-              .sig-label {
-                font-size: 11pt;
-                margin-bottom: 30px;
                 text-align: center;
-                font-weight: bold;
               }
               .sig-name-line {
                 text-align: center;
