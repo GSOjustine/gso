@@ -3094,7 +3094,16 @@
           }
 
           if (err) {
-            parError.textContent = 'Unable to save PAR record. Please check your input.';
+            const recipientColumns = ['received_by_name', 'received_by_office', 'received_by_position'];
+            const missingRecipientColumn = recipientColumns.find((column) => err.message && err.message.includes(column));
+
+            if (missingRecipientColumn && err.code === 'PGRST204') {
+              parError.textContent = `Supabase cannot find ${missingRecipientColumn}. Run supabase/migrations/005_add_par_received_by_fields.sql in the SQL Editor for the connected Supabase project, then refresh this page.`;
+            } else if (missingRecipientColumn && err.code === '42703') {
+              parError.textContent = `The connected Supabase database does not have ${missingRecipientColumn}. Run supabase/migrations/005_add_par_received_by_fields.sql in the SQL Editor for the connected Supabase project.`;
+            } else {
+              parError.textContent = `Unable to save PAR record${err.code ? ` (${err.code})` : ''}: ${err.message || 'An unexpected database error occurred.'}`;
+            }
             return;
           }
 
