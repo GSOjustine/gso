@@ -1037,50 +1037,117 @@
       vertical-align: middle;
     }
 
+    .data-table tbody tr:nth-child(even) {
+      background: #f9fbfe;
+    }
+
+    #icsPanel .data-table {
+      min-width: 1400px;
+      table-layout: fixed;
+    }
+
+    #parPanel .data-table {
+      min-width: 1320px;
+      table-layout: fixed;
+    }
+
     #icsPanel .data-table th:nth-child(1),
-    #icsPanel .data-table td:nth-child(1) {
-      width: 15%;
+    #icsPanel .data-table td:nth-child(1),
+    #parPanel .data-table th:nth-child(1),
+    #parPanel .data-table td:nth-child(1) {
+      width: 9%;
       text-align: center;
     }
 
     #icsPanel .data-table th:nth-child(2),
-    #icsPanel .data-table td:nth-child(2) {
-      width: 8%;
-      text-align: center;
-    }
-
-    #parPanel .data-table th:nth-child(1),
-    #parPanel .data-table td:nth-child(1) {
-      width: 15%;
-      text-align: center;
-    }
-
+    #icsPanel .data-table td:nth-child(2),
     #parPanel .data-table th:nth-child(2),
     #parPanel .data-table td:nth-child(2) {
-      width: 8%;
+      width: 5%;
       text-align: center;
+    }
+
+    #icsPanel .data-table th:nth-child(3),
+    #icsPanel .data-table td:nth-child(3),
+    #parPanel .data-table th:nth-child(3),
+    #parPanel .data-table td:nth-child(3) {
+      width: 5%;
     }
 
     #icsPanel .data-table th:nth-child(4),
     #icsPanel .data-table td:nth-child(4) {
-      width: 23%;
+      width: 16%;
       font-weight: 600;
+      white-space: normal;
     }
 
     #parPanel .data-table th:nth-child(4),
     #parPanel .data-table td:nth-child(4) {
-      width: 23%;
+      width: 13%;
       font-weight: 600;
+      white-space: normal;
+    }
+
+    #icsPanel .data-table th:nth-child(5),
+    #icsPanel .data-table td:nth-child(5),
+    #parPanel .data-table th:nth-child(5),
+    #parPanel .data-table td:nth-child(5) {
+      width: 10%;
+      white-space: normal;
+    }
+
+    #icsPanel .data-table th:nth-child(6),
+    #icsPanel .data-table td:nth-child(6) {
+      width: 10%;
+      white-space: normal;
+    }
+
+    #parPanel .data-table th:nth-child(6),
+    #parPanel .data-table td:nth-child(6) {
+      width: 8%;
     }
 
     #icsPanel .data-table th:nth-child(7),
     #icsPanel .data-table td:nth-child(7),
+    #icsPanel .data-table th:nth-child(8),
+    #icsPanel .data-table td:nth-child(8) {
+      width: 10%;
+      white-space: normal;
+    }
+
+    #icsPanel .data-table th:nth-child(9),
+    #icsPanel .data-table td:nth-child(9) {
+      width: 9%;
+      white-space: normal;
+    }
+
+    #icsPanel .data-table th:nth-child(10),
+    #icsPanel .data-table td:nth-child(10) {
+      width: 6%;
+    }
+
     #parPanel .data-table th:nth-child(7),
     #parPanel .data-table td:nth-child(7) {
+      width: 8%;
       text-align: right;
       font-variant-numeric: tabular-nums;
       font-weight: 700;
       color: var(--brand-800);
+    }
+
+    #parPanel .data-table th:nth-child(8),
+    #parPanel .data-table td:nth-child(8),
+    #parPanel .data-table th:nth-child(9),
+    #parPanel .data-table td:nth-child(9),
+    #parPanel .data-table th:nth-child(10),
+    #parPanel .data-table td:nth-child(10) {
+      width: 9%;
+      white-space: normal;
+    }
+
+    #parPanel .data-table th:nth-child(9),
+    #parPanel .data-table td:nth-child(9) {
+      width: 10%;
     }
 
     #icsPanel .data-table th:last-child,
@@ -1088,6 +1155,15 @@
     #parPanel .data-table th:last-child,
     #parPanel .data-table td:last-child {
       text-align: right;
+    }
+
+    #icsPanel .data-table th:last-child,
+    #icsPanel .data-table td:last-child {
+      width: 10%;
+    }
+
+    #parPanel .data-table th:last-child,
+    #parPanel .data-table td:last-child {
       width: 12%;
     }
 
@@ -1497,6 +1573,50 @@
         radial-gradient(circle at top right, var(--brand-100), transparent 38%);
     }
 
+    .form-section {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1rem;
+      padding: 1.05rem;
+      border: 1px solid #dce8f4;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .form-section-heading {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid #e6eef7;
+    }
+
+    .form-section-heading > i {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--brand-50);
+      color: var(--brand-600);
+      flex: 0 0 auto;
+    }
+
+    .form-section-heading h4 {
+      color: var(--brand-900);
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .form-section-heading p {
+      margin-top: 0.1rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
     .form-group-full,
     .modal-error {
       grid-column: 1 / -1;
@@ -1578,6 +1698,11 @@
       .modal-body {
         grid-template-columns: 1fr;
         padding: 1.2rem;
+      }
+
+      .form-section {
+        grid-template-columns: 1fr;
+        padding: 0.9rem;
       }
 
       .modal-header {
@@ -2059,42 +2184,60 @@
       </div>
       <form id="icsForm">
         <div class="modal-body">
-          <div class="form-group">
-            <label>Quantity</label>
-            <input type="number" id="icsQty" min="1" placeholder="e.g. 5" required>
-          </div>
-          <div class="form-group">
-            <label>Unit</label>
-            <input type="text" id="icsUnit" placeholder="e.g. pcs, box, set" required>
-          </div>
-          <div class="form-group form-group-full">
-            <label>Description</label>
-            <input type="text" id="icsDesc" placeholder="e.g. Laptop, Office Chair" required>
-          </div>
-          <div class="form-group">
-            <label>Inventory Item No.</label>
-            <input type="text" id="icsItemNo" placeholder="e.g. INV-2025-001" required>
-          </div>
-          <div class="form-group">
-            <label>Estimated Useful Life</label>
-            <input type="text" id="icsLife" placeholder="e.g. 5 years" required>
-          </div>
-          <div class="form-group">
-            <label>Name</label>
-            <input type="text" id="icsCustodianName" placeholder="e.g. Juan Dela Cruz" required>
-          </div>
-          <div class="form-group">
-            <label>Office</label>
-            <input type="text" id="icsCustodianOffice" placeholder="e.g. General Services Office" required>
-          </div>
-          <div class="form-group">
-            <label>Position</label>
-            <input type="text" id="icsCustodianPosition" placeholder="e.g. Administrative Officer" required>
-          </div>
-          <div class="form-group">
-            <label>Price (₱)</label>
-            <input type="number" id="icsPrice" min="0" step="0.01" placeholder="e.g. 25000.00" required>
-          </div>
+          <section class="form-section" aria-labelledby="icsItemSectionTitle">
+            <div class="form-section-heading">
+              <i class="fas fa-box-open" aria-hidden="true"></i>
+              <div>
+                <h4 id="icsItemSectionTitle">Item information</h4>
+                <p>Quantity, description, inventory number, and price</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="icsQty" min="1" placeholder="e.g. 5" required>
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <input type="text" id="icsUnit" placeholder="e.g. pcs, box, set" required>
+            </div>
+            <div class="form-group form-group-full">
+              <label>Description</label>
+              <input type="text" id="icsDesc" placeholder="e.g. Laptop, Office Chair" required>
+            </div>
+            <div class="form-group">
+              <label>Inventory Item No.</label>
+              <input type="text" id="icsItemNo" placeholder="e.g. INV-2025-001" required>
+            </div>
+            <div class="form-group">
+              <label>Estimated Useful Life</label>
+              <input type="text" id="icsLife" placeholder="e.g. 5 years" required>
+            </div>
+            <div class="form-group">
+              <label>Price (₱)</label>
+              <input type="number" id="icsPrice" min="0" step="0.01" placeholder="e.g. 25000.00" required>
+            </div>
+          </section>
+          <section class="form-section" aria-labelledby="icsCustodianSectionTitle">
+            <div class="form-section-heading">
+              <i class="fas fa-user" aria-hidden="true"></i>
+              <div>
+                <h4 id="icsCustodianSectionTitle">Custodian information</h4>
+                <p>Person and office responsible for the item</p>
+              </div>
+            </div>
+            <div class="form-group form-group-full">
+              <label>Name</label>
+              <input type="text" id="icsCustodianName" placeholder="e.g. Juan Dela Cruz" required>
+            </div>
+            <div class="form-group">
+              <label>Office</label>
+              <input type="text" id="icsCustodianOffice" placeholder="e.g. General Services Office" required>
+            </div>
+            <div class="form-group">
+              <label>Position</label>
+              <input type="text" id="icsCustodianPosition" placeholder="e.g. Administrative Officer" required>
+            </div>
+          </section>
           <p class="modal-error" id="icsError"></p>
         </div>
         <div class="modal-footer">
@@ -2114,42 +2257,60 @@
       </div>
       <form id="parForm">
         <div class="modal-body">
-          <div class="form-group">
-            <label>Quantity</label>
-            <input type="number" id="parQty" min="1" placeholder="e.g. 5" required>
-          </div>
-          <div class="form-group">
-            <label>Unit</label>
-            <input type="text" id="parUnit" placeholder="e.g. pcs, box, set" required>
-          </div>
-          <div class="form-group form-group-full">
-            <label>Description</label>
-            <input type="text" id="parDesc" placeholder="e.g. Laptop, Office Chair" required>
-          </div>
-          <div class="form-group">
-            <label>Property Number</label>
-            <input type="text" id="parPropNo" placeholder="e.g. PROP-2025-001" required>
-          </div>
-          <div class="form-group">
-            <label>Date Acquired</label>
-            <input type="date" id="parDate" required>
-          </div>
-          <div class="form-group">
-            <label>Amount (₱)</label>
-            <input type="number" id="parAmount" min="0" step="0.01" placeholder="e.g. 25000.00" required>
-          </div>
-          <div class="form-group form-group-full">
-            <label>Name</label>
-            <input type="text" id="parName" placeholder="e.g. Juan Dela Cruz" required>
-          </div>
-          <div class="form-group">
-            <label>Office</label>
-            <input type="text" id="parOffice" placeholder="e.g. General Services Office" required>
-          </div>
-          <div class="form-group">
-            <label>Position</label>
-            <input type="text" id="parPosition" placeholder="e.g. Administrative Officer" required>
-          </div>
+          <section class="form-section" aria-labelledby="parItemSectionTitle">
+            <div class="form-section-heading">
+              <i class="fas fa-box-open" aria-hidden="true"></i>
+              <div>
+                <h4 id="parItemSectionTitle">Item information</h4>
+                <p>Quantity, property details, and acquisition value</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="parQty" min="1" placeholder="e.g. 5" required>
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <input type="text" id="parUnit" placeholder="e.g. pcs, box, set" required>
+            </div>
+            <div class="form-group form-group-full">
+              <label>Description</label>
+              <input type="text" id="parDesc" placeholder="e.g. Laptop, Office Chair" required>
+            </div>
+            <div class="form-group">
+              <label>Property Number</label>
+              <input type="text" id="parPropNo" placeholder="e.g. PROP-2025-001" required>
+            </div>
+            <div class="form-group">
+              <label>Date Acquired</label>
+              <input type="date" id="parDate" required>
+            </div>
+            <div class="form-group">
+              <label>Amount (₱)</label>
+              <input type="number" id="parAmount" min="0" step="0.01" placeholder="e.g. 25000.00" required>
+            </div>
+          </section>
+          <section class="form-section" aria-labelledby="parRecipientSectionTitle">
+            <div class="form-section-heading">
+              <i class="fas fa-user-check" aria-hidden="true"></i>
+              <div>
+                <h4 id="parRecipientSectionTitle">Received by</h4>
+                <p>Recipient name, office, and position</p>
+              </div>
+            </div>
+            <div class="form-group form-group-full">
+              <label>Name</label>
+              <input type="text" id="parName" placeholder="e.g. Juan Dela Cruz" required>
+            </div>
+            <div class="form-group">
+              <label>Office</label>
+              <input type="text" id="parOffice" placeholder="e.g. General Services Office" required>
+            </div>
+            <div class="form-group">
+              <label>Position</label>
+              <input type="text" id="parPosition" placeholder="e.g. Administrative Officer" required>
+            </div>
+          </section>
           <p class="modal-error" id="parError"></p>
         </div>
         <div class="modal-footer">
