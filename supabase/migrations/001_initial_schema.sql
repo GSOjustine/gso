@@ -164,7 +164,7 @@ begin
   values (p_doc_type, v_year, 1)
   on conflict (doc_type, year_suffix)
   do update set next_seq = private.doc_sequences.next_seq + 1
-  returning next_seq - 1 into v_seq;
+  returning next_seq into v_seq;
 
   if v_seq > 999999 then
     raise exception 'Document sequence limit reached for year %', v_year;

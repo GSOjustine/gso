@@ -30,7 +30,7 @@ begin
   values (p_doc_type, v_year, 1)
   on conflict (doc_type, year_suffix)
   do update set next_seq = private.doc_sequences.next_seq + 1
-  returning next_seq - 1 into v_seq;
+  returning next_seq into v_seq;
 
   if v_seq > 999999 then
     raise exception 'Document sequence limit reached for year %', v_year;
@@ -115,7 +115,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_idx integer := 0;
+  v_idx integer := 1;
   v_expected text;
   v_row record;
 begin
@@ -159,7 +159,7 @@ begin
   end if;
 
   insert into private.doc_sequences (doc_type, year_suffix, next_seq)
-  values (p_doc_type, p_year, v_idx)
+  values (p_doc_type, p_year, v_idx - 1)
   on conflict (doc_type, year_suffix)
   do update set next_seq = excluded.next_seq;
 
