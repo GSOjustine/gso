@@ -2187,7 +2187,6 @@
           <p class="modal-error" id="icsError"></p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" data-close="icsModal">Cancel</button>
           <button type="submit" class="btn-primary"><i class="fas fa-floppy-disk"></i> Save</button>
         </div>
       </form>
@@ -2248,7 +2247,6 @@
           <p class="modal-error" id="parError"></p>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" data-close="parModal">Cancel</button>
           <button type="submit" class="btn-primary"><i class="fas fa-floppy-disk"></i> Save</button>
         </div>
       </form>
@@ -4000,20 +3998,16 @@
         });
       });
 
-      [icsModal, parModal, createAccountModal].filter(Boolean).forEach((overlay) => {
-        overlay.addEventListener('click', (e) => {
-          if (e.target === overlay) {
-            overlay.classList.remove('open');
+      if (createAccountModal) {
+        createAccountModal.addEventListener('click', (e) => {
+          if (e.target === createAccountModal) {
+            createAccountModal.classList.remove('open');
           }
         });
-      });
+      }
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          icsModal.classList.remove('open');
-          parModal.classList.remove('open');
-          if (createAccountModal) createAccountModal.classList.remove('open');
-        }
+        if (e.key === 'Escape' && createAccountModal) createAccountModal.classList.remove('open');
       });
 
       // ============================================================
