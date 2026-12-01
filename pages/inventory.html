@@ -2711,7 +2711,7 @@
 
                     <table class="sig-table">
                       <tr>
-                        <td>
+                        <td style="text-align:center;">
                           <div class="sig-label">Received by:</div>
                           <div class="sig-name">${esc(r.custodianName || '')}</div>
                           <div class="sig-sub">Signature Over Printed Name</div>
@@ -2719,7 +2719,7 @@
                           <div class="sig-position-sub">Position/Office</div>
                           <div class="sig-date">Date</div>
                         </td>
-                        <td>
+                        <td style="text-align:center;">
                           <div class="sig-label">Received from:</div>
                           <div class="sig-name">RELITO V. BAUTISTA</div>
                           <div class="sig-sub">Signature Over Printed Name</div>
@@ -2815,22 +2815,36 @@
                 vertical-align: top;
                 padding: 10px 15px;
                 font-size: 11pt;
+                text-align: center;
               }
-              .sig-label { font-size: 11pt; margin-bottom: 45px; }
+              .sig-label {
+                font-size: 11pt;
+                margin-bottom: 45px;
+                text-align: center;
+              }
               .sig-name {
                 font-weight: bold;
                 text-decoration: underline;
                 text-transform: uppercase;
                 font-size: 11pt;
+                text-align: center;
               }
-              .sig-sub { font-size: 10.5pt; }
+              .sig-sub {
+                font-size: 10.5pt;
+                text-align: center;
+              }
               .sig-position {
                 margin-top: 25px;
                 font-weight: bold;
                 text-decoration: underline;
                 font-size: 11pt;
+                text-align: center;
               }
-              .sig-position-sub { font-size: 10.5pt; margin-bottom: 25px; }
+              .sig-position-sub {
+                font-size: 10.5pt;
+                margin-bottom: 25px;
+                text-align: center;
+              }
               .sig-date {
                 border-top: 1px solid #000;
                 width: 50%;
