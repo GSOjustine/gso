@@ -2469,8 +2469,7 @@
         const q = icsSearch.value.trim().toLowerCase();
         if (!q) return icsRecords;
         return icsRecords.filter((r) =>
-          [r.icsNo, r.qty, r.unit, r.desc, r.itemNo, r.life, r.custodianName, r.custodianOffice, r.custodianPosition, r.price]
-            .join(' ').toLowerCase().includes(q)
+          String(r.custodianName || '').toLowerCase().includes(q)
         );
       }
 
@@ -2960,8 +2959,7 @@
         const q = parSearch.value.trim().toLowerCase();
         if (!q) return parRecords;
         return parRecords.filter((r) =>
-          [r.parNo, r.qty, r.unit, r.desc, r.propNo, r.date, r.amount, r.name, r.office, r.position]
-            .join(' ').toLowerCase().includes(q)
+          String(r.name || '').toLowerCase().includes(q)
         );
       }
 
