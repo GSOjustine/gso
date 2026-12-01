@@ -1925,6 +1925,9 @@
                     <th>Description</th>
                     <th>Inventory Item No.</th>
                     <th>Estimated Useful Life</th>
+                    <th>Name</th>
+                    <th>Office</th>
+                    <th>Position</th>
                     <th>Price</th>
                     <th>Actions</th>
                   </tr>
@@ -2072,6 +2075,18 @@
           <div class="form-group">
             <label>Estimated Useful Life</label>
             <input type="text" id="icsLife" placeholder="e.g. 5 years" required>
+          </div>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="icsCustodianName" placeholder="e.g. Juan Dela Cruz" required>
+          </div>
+          <div class="form-group">
+            <label>Office</label>
+            <input type="text" id="icsCustodianOffice" placeholder="e.g. General Services Office" required>
+          </div>
+          <div class="form-group">
+            <label>Position</label>
+            <input type="text" id="icsCustodianPosition" placeholder="e.g. Administrative Officer" required>
           </div>
           <div class="form-group">
             <label>Price (₱)</label>
@@ -2393,6 +2408,9 @@
           desc: row.description,
           itemNo: row.item_no,
           life: row.estimated_useful_life,
+          custodianName: row.custodian_name,
+          custodianOffice: row.custodian_office,
+          custodianPosition: row.custodian_position,
           price: row.price
         };
       }
@@ -2400,7 +2418,7 @@
       async function fetchICS() {
         const { data, error } = await supabaseClient
           .from('ics_records')
-          .select('id, ics_no, qty, unit, description, item_no, estimated_useful_life, price, created_at')
+          .select('id, ics_no, qty, unit, description, item_no, estimated_useful_life, custodian_name, custodian_office, custodian_position, price, created_at')
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -2414,7 +2432,7 @@
         const q = icsSearch.value.trim().toLowerCase();
         if (!q) return icsRecords;
         return icsRecords.filter((r) =>
-          [r.icsNo, r.qty, r.unit, r.desc, r.itemNo, r.life, r.price]
+          [r.icsNo, r.qty, r.unit, r.desc, r.itemNo, r.life, r.custodianName, r.custodianOffice, r.custodianPosition, r.price]
             .join(' ').toLowerCase().includes(q)
         );
       }
@@ -2426,7 +2444,7 @@
         if (filtered.length === 0) {
           icsTableBody.innerHTML = `
             <tr class="empty-row">
-              <td colspan="8">
+              <td colspan="11">
                 <div class="empty-state">
                   <i class="fas fa-file-invoice"></i>
                   <h3>${icsRecords.length === 0 ? 'No ICS records yet' : 'No matching records'}</h3>
@@ -2446,6 +2464,9 @@
               <td>${esc(r.desc)}</td>
               <td>${esc(r.itemNo)}</td>
               <td>${esc(r.life)}</td>
+              <td>${esc(r.custodianName || '')}</td>
+              <td>${esc(r.custodianOffice || '')}</td>
+              <td>${esc(r.custodianPosition || '')}</td>
               <td>${formatCurrency(r.price)}</td>
               <td>
                 <div class="row-actions">
@@ -2472,6 +2493,9 @@
           document.getElementById('icsDesc').value = record.desc;
           document.getElementById('icsItemNo').value = record.itemNo;
           document.getElementById('icsLife').value = record.life;
+          document.getElementById('icsCustodianName').value = record.custodianName || '';
+          document.getElementById('icsCustodianOffice').value = record.custodianOffice || '';
+          document.getElementById('icsCustodianPosition').value = record.custodianPosition || '';
           document.getElementById('icsPrice').value = record.price;
         } else {
           icsEditingId = null;
@@ -2497,9 +2521,12 @@
         const desc = document.getElementById('icsDesc').value.trim();
         const itemNo = document.getElementById('icsItemNo').value.trim();
         const life = document.getElementById('icsLife').value.trim();
+        const custodianName = document.getElementById('icsCustodianName').value.trim();
+        const custodianOffice = document.getElementById('icsCustodianOffice').value.trim();
+        const custodianPosition = document.getElementById('icsCustodianPosition').value.trim();
         const price = document.getElementById('icsPrice').value.trim();
 
-        if (!qty || !unit || !desc || !itemNo || !life || !price) {
+        if (!qty || !unit || !desc || !itemNo || !life || !custodianName || !custodianOffice || !custodianPosition || !price) {
           icsError.textContent = 'Please fill in all fields.';
           return;
         }
@@ -2526,6 +2553,9 @@
                 description: desc.slice(0, 500),
                 item_no: itemNo.slice(0, 100),
                 estimated_useful_life: life.slice(0, 100),
+                custodian_name: custodianName.slice(0, 200),
+                custodian_office: custodianOffice.slice(0, 200),
+                custodian_position: custodianPosition.slice(0, 200),
                 price: Number(price),
                 updated_by: currentUser.id
               })
@@ -2540,6 +2570,9 @@
                 description: desc.slice(0, 500),
                 item_no: itemNo.slice(0, 100),
                 estimated_useful_life: life.slice(0, 100),
+                custodian_name: custodianName.slice(0, 200),
+                custodian_office: custodianOffice.slice(0, 200),
+                custodian_position: custodianPosition.slice(0, 200),
                 price: Number(price),
                 created_by: currentUser.id,
                 updated_by: currentUser.id
@@ -2656,9 +2689,9 @@
                       <tr>
                         <td>
                           <div class="sig-label">Received by:</div>
-                          <div class="sig-name">ERMALYN M. SAMORTIN</div>
+                          <div class="sig-name">${esc(r.custodianName || '')}</div>
                           <div class="sig-sub">Signature Over Printed Name</div>
-                          <div class="sig-position">Ticket Checker / Treasury Office</div>
+                          <div class="sig-position">${esc(r.custodianPosition || '')}${r.custodianOffice ? ' / ' + esc(r.custodianOffice) : ''}</div>
                           <div class="sig-position-sub">Position/Office</div>
                           <div class="sig-date">Date</div>
                         </td>

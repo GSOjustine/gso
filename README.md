@@ -98,6 +98,7 @@ Wait ~20–30 seconds and refresh your Vercel URL to see your changes live.
    - [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql)
    - [`supabase/migrations/002_auto_renumber_doc_no.sql`](supabase/migrations/002_auto_renumber_doc_no.sql)
    - [`supabase/migrations/003_allow_user_delete.sql`](supabase/migrations/003_allow_user_delete.sql)
+   - [`supabase/migrations/004_add_ics_custodian_fields.sql`](supabase/migrations/004_add_ics_custodian_fields.sql)
 2. In **Authentication → Providers → Email**, disable **Allow new users to sign up** so only admins can create accounts.
 3. Create your first admin user in **Authentication → Users → Add user** (check **Auto Confirm User**), then promote them in **SQL Editor**:
    ```sql
