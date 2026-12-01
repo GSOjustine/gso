@@ -2582,12 +2582,15 @@
 
           if (err) {
             const custodianColumns = ['custodian_name', 'custodian_office', 'custodian_position'];
-            const missingCustodianColumns = ['PGRST204', '42703'].includes(err.code)
-              && custodianColumns.some((column) => err.message.includes(column));
+            const missingCustodianColumn = custodianColumns.find((column) => err.message.includes(column));
 
-            icsError.textContent = missingCustodianColumns
-              ? 'The database is missing the new ICS Name, Office, and Position fields. Run supabase/migrations/004_add_ics_custodian_fields.sql in your Supabase SQL Editor, then try again.'
-              : `Unable to save ICS record: ${err.message || 'An unexpected database error occurred.'}`;
+            if (missingCustodianColumn && err.code === 'PGRST204') {
+              icsError.textContent = `Supabase API schema cache does not include ${missingCustodianColumn}. In the SQL Editor for the project configured in Vercel, run: NOTIFY pgrst, 'reload schema'; then refresh this page.`;
+            } else if (missingCustodianColumn && err.code === '42703') {
+              icsError.textContent = `The connected Supabase database does not have ${missingCustodianColumn}. Run supabase/migrations/004_add_ics_custodian_fields.sql in the SQL Editor for the same project configured in Vercel.`;
+            } else {
+              icsError.textContent = `Unable to save ICS record${err.code ? ` (${err.code})` : ''}: ${err.message || 'An unexpected database error occurred.'}`;
+            }
             return;
           }
 
