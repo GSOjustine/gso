@@ -1543,6 +1543,89 @@
       background: white;
     }
 
+    .office-combobox {
+      position: relative;
+    }
+
+    .office-combobox:focus-within {
+      z-index: 5;
+    }
+
+    .office-combobox input {
+      padding-right: 3rem;
+    }
+
+    .office-dropdown-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.4rem;
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      transform: translateY(-50%);
+      border: 0;
+      border-left: 1px solid #e1eaf4;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .office-dropdown-toggle:hover,
+    .office-dropdown-toggle:focus-visible {
+      color: var(--brand-700);
+      background: var(--brand-50);
+      outline: none;
+    }
+
+    .office-dropdown {
+      position: absolute;
+      z-index: 20;
+      top: calc(100% + 0.35rem);
+      right: 0;
+      left: 0;
+      max-height: 15rem;
+      overflow-y: auto;
+      padding: 0.35rem;
+      border: 1px solid #d5e2ef;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      box-shadow: 0 14px 32px rgba(11, 42, 74, 0.18);
+    }
+
+    .office-dropdown[hidden] {
+      display: none;
+    }
+
+    .office-dropdown-option {
+      display: block;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 0;
+      border-radius: 0.5rem;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.78rem;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .office-dropdown-option:hover,
+    .office-dropdown-option.active {
+      background: var(--brand-50);
+      color: var(--brand-800);
+    }
+
+    .office-dropdown-empty {
+      padding: 0.7rem 0.75rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
     .modal-error {
       font-size: 0.74rem;
       color: var(--danger);
@@ -2085,29 +2168,13 @@
           </div>
           <div class="form-group">
             <label>Office</label>
-            <input type="text" id="icsCustodianOffice" list="officeOptions" placeholder="Choose an office or type one" required>
-            <datalist id="officeOptions">
-              <option value="MAYOR'S OFFICE"></option>
-              <option value="GSO"></option>
-              <option value="SECURITY"></option>
-              <option value="MUNICIPAL TOURISM OFFICE"></option>
-              <option value="MDRRMO"></option>
-              <option value="HRMO"></option>
-              <option value="BPLO"></option>
-              <option value="MLGOO"></option>
-              <option value="ECONOMIC ENTERPRISES"></option>
-              <option value="MENRO"></option>
-              <option value="MPDO"></option>
-              <option value="ENGINEERING OFFICE"></option>
-              <option value="BUDGET OFFICE"></option>
-              <option value="ACCOUNTING OFFICE"></option>
-              <option value="TREASURY OFFICE"></option>
-              <option value="ASSESSORS OFFICE"></option>
-              <option value="MUNICIPAL AGRICULTURIST OFFICE"></option>
-              <option value="MUNICIPAL HEALTH OFFICE"></option>
-              <option value="LEGISLATIVE OFFICE"></option>
-              <option value="MSWDO"></option>
-            </datalist>
+            <div class="office-combobox">
+              <input type="text" id="icsCustodianOffice" placeholder="Choose or type an office" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="icsOfficeOptions" autocomplete="off" required>
+              <button type="button" class="office-dropdown-toggle" id="icsOfficeToggle" aria-label="Show office options" aria-controls="icsOfficeOptions" aria-expanded="false">
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="office-dropdown" id="icsOfficeOptions" role="listbox" hidden></div>
+            </div>
           </div>
           <div class="form-group">
             <label>Position</label>
@@ -2166,7 +2233,13 @@
           </div>
           <div class="form-group">
             <label>Office</label>
-            <input type="text" id="parOffice" list="officeOptions" placeholder="Choose an office or type one" required>
+            <div class="office-combobox">
+              <input type="text" id="parOffice" placeholder="Choose or type an office" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="parOfficeOptions" autocomplete="off" required>
+              <button type="button" class="office-dropdown-toggle" id="parOfficeToggle" aria-label="Show office options" aria-controls="parOfficeOptions" aria-expanded="false">
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="office-dropdown" id="parOfficeOptions" role="listbox" hidden></div>
+            </div>
           </div>
           <div class="form-group">
             <label>Position</label>
@@ -2420,6 +2493,142 @@
           window.location.replace('../index.html');
         });
       }
+
+      // ============================================================
+      // SHARED OFFICE DROPDOWN
+      // ============================================================
+      const officeChoices = [
+        "MAYOR'S OFFICE",
+        'GSO',
+        'SECURITY',
+        'MUNICIPAL TOURISM OFFICE',
+        'MDRRMO',
+        'HRMO',
+        'BPLO',
+        'MLGOO',
+        'ECONOMIC ENTERPRISES',
+        'MENRO',
+        'MPDO',
+        'ENGINEERING OFFICE',
+        'BUDGET OFFICE',
+        'ACCOUNTING OFFICE',
+        'TREASURY OFFICE',
+        'ASSESSORS OFFICE',
+        'MUNICIPAL AGRICULTURIST OFFICE',
+        'MUNICIPAL HEALTH OFFICE',
+        'LEGISLATIVE OFFICE',
+        'MSWDO'
+      ];
+
+      function setupOfficeDropdown(inputId, toggleId, listId) {
+        const input = document.getElementById(inputId);
+        const toggle = document.getElementById(toggleId);
+        const list = document.getElementById(listId);
+        let activeIndex = -1;
+
+        function setExpanded(expanded) {
+          list.hidden = !expanded;
+          input.setAttribute('aria-expanded', String(expanded));
+          toggle.setAttribute('aria-expanded', String(expanded));
+          if (!expanded) {
+            activeIndex = -1;
+            input.removeAttribute('aria-activedescendant');
+          }
+        }
+
+        function getOptions() {
+          return Array.from(list.querySelectorAll('[role="option"]'));
+        }
+
+        function renderOptions(query) {
+          const normalizedQuery = query.trim().toLowerCase();
+          const matchingOptions = officeChoices.filter((office) =>
+            office.toLowerCase().includes(normalizedQuery)
+          );
+          list.innerHTML = '';
+          activeIndex = -1;
+          input.removeAttribute('aria-activedescendant');
+
+          if (!matchingOptions.length) {
+            const emptyMessage = document.createElement('div');
+            emptyMessage.className = 'office-dropdown-empty';
+            emptyMessage.setAttribute('role', 'status');
+            emptyMessage.textContent = 'No matches. You can type a custom office.';
+            list.appendChild(emptyMessage);
+          } else {
+            matchingOptions.forEach((office, index) => {
+              const option = document.createElement('button');
+              option.type = 'button';
+              option.className = 'office-dropdown-option';
+              option.id = `${listId}-option-${index}`;
+              option.setAttribute('role', 'option');
+              option.setAttribute('aria-selected', 'false');
+              option.tabIndex = -1;
+              option.textContent = office;
+              option.addEventListener('pointerdown', (event) => event.preventDefault());
+              option.addEventListener('click', () => {
+                input.value = office;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                setExpanded(false);
+                input.focus();
+              });
+              list.appendChild(option);
+            });
+          }
+
+          setExpanded(true);
+        }
+
+        function setActiveOption(index) {
+          const options = getOptions();
+          if (!options.length) return;
+
+          activeIndex = ((index % options.length) + options.length) % options.length;
+          options.forEach((option, optionIndex) => {
+            const isActive = optionIndex === activeIndex;
+            option.classList.toggle('active', isActive);
+            option.setAttribute('aria-selected', String(isActive));
+          });
+          input.setAttribute('aria-activedescendant', options[activeIndex].id);
+          options[activeIndex].scrollIntoView({ block: 'nearest' });
+        }
+
+        input.addEventListener('focus', () => renderOptions(input.value));
+        input.addEventListener('input', () => renderOptions(input.value));
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (list.hidden) renderOptions(input.value);
+            setActiveOption(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+          } else if (event.key === 'Enter' && !list.hidden) {
+            const options = getOptions();
+            if (options.length) {
+              event.preventDefault();
+              setActiveOption(activeIndex < 0 ? 0 : activeIndex);
+              input.value = options[activeIndex].textContent;
+              setExpanded(false);
+            }
+          } else if (event.key === 'Escape' || event.key === 'Tab') {
+            setExpanded(false);
+          }
+        });
+
+        toggle.addEventListener('click', () => {
+          if (!list.hidden) {
+            setExpanded(false);
+            return;
+          }
+          input.focus();
+          renderOptions('');
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+          if (!input.parentElement.contains(event.target)) setExpanded(false);
+        });
+      }
+
+      setupOfficeDropdown('icsCustodianOffice', 'icsOfficeToggle', 'icsOfficeOptions');
+      setupOfficeDropdown('parOffice', 'parOfficeToggle', 'parOfficeOptions');
 
       // ============================================================
       // ICS MODULE (SUPABASE POSTGRES)
