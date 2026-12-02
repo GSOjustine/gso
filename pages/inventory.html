@@ -1543,6 +1543,35 @@
       background: white;
     }
 
+    .form-group input[aria-invalid="true"],
+    .form-group input[aria-invalid="true"]:focus {
+      border-color: #d92d20;
+      background: #fffafa;
+      box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.1);
+    }
+
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid #fecaca;
+      border-radius: 0.6rem;
+      background: #fff4f2;
+      color: #b42318;
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .field-error i {
+      margin-top: 0.12rem;
+    }
+
     .office-combobox {
       position: relative;
     }
@@ -2209,7 +2238,11 @@
         <div class="modal-body">
           <div class="form-group">
             <label for="parNo">PAR No.</label>
-            <input type="text" id="parNo" placeholder="Enter PAR No." required>
+            <input type="text" id="parNo" placeholder="Enter PAR No." aria-describedby="parNoError" required>
+            <div class="field-error" id="parNoError" role="alert" hidden>
+              <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+              <span></span>
+            </div>
           </div>
           <div class="form-group">
             <label>Quantity</label>
@@ -3136,6 +3169,8 @@
       const parForm = document.getElementById('parForm');
       const parModalTitle = document.getElementById('parModalTitle');
       const parError = document.getElementById('parError');
+      const parNoInput = document.getElementById('parNo');
+      const parNoError = document.getElementById('parNoError');
       const btnExportPAR = document.getElementById('btnExportPAR');
       const deleteConfirmOverlay = document.getElementById('deleteConfirmOverlay');
       const deleteConfirmMessage = document.getElementById('deleteConfirmMessage');
@@ -3232,11 +3267,12 @@
 
       function openPARModal(record) {
         parError.textContent = '';
+        clearParNoError();
         if (record) {
           parEditingId = record.id;
           parModalTitle.textContent = 'Edit PAR Record';
-          document.getElementById('parNo').value = record.parNo || '';
-          document.getElementById('parNo').readOnly = true;
+          parNoInput.value = record.parNo || '';
+          parNoInput.readOnly = true;
           document.getElementById('parQty').value = record.qty;
           document.getElementById('parUnit').value = record.unit;
           document.getElementById('parDesc').value = record.desc;
@@ -3250,10 +3286,23 @@
           parEditingId = null;
           parModalTitle.textContent = 'New PAR Record';
           parForm.reset();
-          document.getElementById('parNo').readOnly = false;
+          parNoInput.readOnly = false;
           document.getElementById('parDate').valueAsDate = new Date();
         }
         parModal.classList.add('open');
+      }
+
+      function clearParNoError() {
+        parNoError.hidden = true;
+        parNoError.querySelector('span').textContent = '';
+        parNoInput.removeAttribute('aria-invalid');
+      }
+
+      function showDuplicateParNoError(parNo) {
+        parNoError.querySelector('span').textContent = `PAR No. "${parNo}" is already in use. Enter a different number to continue.`;
+        parNoError.hidden = false;
+        parNoInput.setAttribute('aria-invalid', 'true');
+        parNoInput.focus();
       }
 
       function closePARModal() {
@@ -3282,10 +3331,12 @@
 
       document.getElementById('btnNewPAR').addEventListener('click', () => openPARModal(null));
       parSearch.addEventListener('input', renderPAR);
+      parNoInput.addEventListener('input', clearParNoError);
 
       parForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         parError.textContent = '';
+        clearParNoError();
 
         const parNo = document.getElementById('parNo').value.trim();
         const qty = document.getElementById('parQty').value.trim();
@@ -3308,6 +3359,10 @@
         }
         if (Number(amount) < 0 || !Number.isFinite(Number(amount))) {
           parError.textContent = 'Amount cannot be negative.';
+          return;
+        }
+        if (!parEditingId && parRecords.some((record) => record.parNo === parNo)) {
+          showDuplicateParNoError(parNo);
           return;
         }
 
@@ -3356,8 +3411,12 @@
           if (err) {
             const recipientColumns = ['received_by_name', 'received_by_office', 'received_by_position'];
             const missingRecipientColumn = recipientColumns.find((column) => err.message && err.message.includes(column));
+            const duplicateParNumber = err.code === '23505'
+              && (err.constraint === 'par_records_par_no_key' || (err.message && err.message.includes('par_records_par_no_key')));
 
-            if (missingRecipientColumn && err.code === 'PGRST204') {
+            if (duplicateParNumber) {
+              showDuplicateParNoError(parNo);
+            } else if (missingRecipientColumn && err.code === 'PGRST204') {
               parError.textContent = `Supabase cannot find ${missingRecipientColumn}. Run supabase/migrations/005_add_par_received_by_fields.sql in the SQL Editor for the connected Supabase project, then refresh this page.`;
             } else if (missingRecipientColumn && err.code === '42703') {
               parError.textContent = `The connected Supabase database does not have ${missingRecipientColumn}. Run supabase/migrations/005_add_par_received_by_fields.sql in the SQL Editor for the connected Supabase project.`;
