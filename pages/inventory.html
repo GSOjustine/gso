@@ -2093,6 +2093,7 @@
                     <th>Property Number</th>
                     <th>Date Acquired</th>
                     <th>Amount</th>
+                    <th>Fund Cluster</th>
                     <th>Name</th>
                     <th>Office</th>
                     <th>Position</th>
@@ -3268,7 +3269,7 @@
         if (filtered.length === 0) {
           parTableBody.innerHTML = `
             <tr class="empty-row">
-              <td colspan="11">
+              <td colspan="12">
                 <div class="empty-state">
                   <i class="fas fa-file-signature"></i>
                   <h3>${parRecords.length === 0 ? 'No PAR records yet' : 'No matching records'}</h3>
@@ -3289,6 +3290,7 @@
               <td>${esc(r.propNo)}</td>
               <td>${esc(r.date)}</td>
               <td>${formatCurrency(r.amount)}</td>
+              <td>${esc(r.fundCluster || '')}</td>
               <td>${esc(r.name || '')}</td>
               <td>${esc(r.office || '')}</td>
               <td>${esc(r.position || '')}</td>
