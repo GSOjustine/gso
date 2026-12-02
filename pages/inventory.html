@@ -2272,6 +2272,10 @@
             <label>Amount (₱)</label>
             <input type="number" id="parAmount" min="0" step="0.01" placeholder="e.g. 25000.00" required>
           </div>
+          <div class="form-group">
+            <label for="parFundCluster">Fund Cluster</label>
+            <input type="text" id="parFundCluster" value="Trust Fund" maxlength="200" placeholder="e.g. Trust Fund" required>
+          </div>
           <div class="form-group form-group-full">
             <label>Name</label>
             <input type="text" id="parName" placeholder="e.g. Juan Dela Cruz" required>
@@ -3229,6 +3233,7 @@
           propNo: row.property_number,
           date: row.date_acquired,
           amount: row.amount,
+          fundCluster: row.fund_cluster,
           name: row.received_by_name,
           office: row.received_by_office,
           position: row.received_by_position
@@ -3238,7 +3243,7 @@
       async function fetchPAR() {
         const { data, error } = await supabaseClient
           .from('par_records')
-          .select('id, par_no, qty, unit, description, property_number, date_acquired, amount, received_by_name, received_by_office, received_by_position, created_at')
+          .select('id, par_no, qty, unit, description, property_number, date_acquired, amount, fund_cluster, received_by_name, received_by_office, received_by_position, created_at')
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -3316,6 +3321,7 @@
           document.getElementById('parPropNo').value = record.propNo;
           document.getElementById('parDate').value = record.date;
           document.getElementById('parAmount').value = record.amount;
+          document.getElementById('parFundCluster').value = record.fundCluster || 'Trust Fund';
           document.getElementById('parName').value = record.name || '';
           document.getElementById('parOffice').value = record.office || '';
           document.getElementById('parPosition').value = record.position || '';
@@ -3324,6 +3330,7 @@
           parModalTitle.textContent = 'New PAR Record';
           parForm.reset();
           parNoInput.readOnly = false;
+          document.getElementById('parFundCluster').value = 'Trust Fund';
           document.getElementById('parDate').valueAsDate = new Date();
         }
         parModal.classList.add('open');
@@ -3382,11 +3389,12 @@
         const propNo = document.getElementById('parPropNo').value.trim();
         const date = document.getElementById('parDate').value;
         const amount = document.getElementById('parAmount').value.trim();
+        const fundCluster = document.getElementById('parFundCluster').value.trim();
         const name = document.getElementById('parName').value.trim();
         const office = document.getElementById('parOffice').value.trim();
         const position = document.getElementById('parPosition').value.trim();
 
-        if (!parNo || !qty || !unit || !desc || !propNo || !date || !amount || !name || !office || !position) {
+        if (!parNo || !qty || !unit || !desc || !propNo || !date || !amount || !fundCluster || !name || !office || !position) {
           parError.textContent = 'Please fill in all fields.';
           return;
         }
@@ -3419,6 +3427,7 @@
                 property_number: propNo.slice(0, 100),
                 date_acquired: date,
                 amount: Number(amount),
+                fund_cluster: fundCluster.slice(0, 200),
                 received_by_name: name.slice(0, 200),
                 received_by_office: office.slice(0, 200),
                 received_by_position: position.slice(0, 200),
@@ -3443,6 +3452,7 @@
                 property_number: propNo.slice(0, 100),
                 date_acquired: date,
                 amount: Number(amount),
+                fund_cluster: fundCluster.slice(0, 200),
                 received_by_name: name.slice(0, 200),
                 received_by_office: office.slice(0, 200),
                 received_by_position: position.slice(0, 200),
@@ -3460,6 +3470,10 @@
 
             if (duplicateParNumber) {
               showDuplicateParNoError(parNo);
+            } else if (err.message && err.message.includes('fund_cluster') && err.code === 'PGRST204') {
+              parError.textContent = 'Supabase cannot find fund_cluster. Run supabase/migrations/009_add_par_fund_cluster.sql in the SQL Editor for the connected Supabase project, then refresh this page.';
+            } else if (err.message && err.message.includes('fund_cluster') && err.code === '42703') {
+              parError.textContent = 'The connected Supabase database does not have fund_cluster. Run supabase/migrations/009_add_par_fund_cluster.sql in the SQL Editor for the connected Supabase project.';
             } else if (missingRecipientColumn && err.code === 'PGRST204') {
               parError.textContent = `Supabase cannot find ${missingRecipientColumn}. Run supabase/migrations/005_add_par_received_by_fields.sql in the SQL Editor for the connected Supabase project, then refresh this page.`;
             } else if (missingRecipientColumn && err.code === '42703') {
@@ -3602,7 +3616,7 @@
                   <td style="width: 50%;">
                     <div class="entity-info">
                       <p>Entity Name: LGU SANTA ANA, CAGAYAN</p>
-                      <p>Fund Cluster: Trust Fund</p>
+                      <p>Fund Cluster: ${esc(r.fundCluster || '')}</p>
                     </div>
                   </td>
                   <td style="width: 50%;">

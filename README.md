@@ -103,6 +103,7 @@ Wait ~20–30 seconds and refresh your Vercel URL to see your changes live.
    - [`supabase/migrations/006_start_document_numbers_at_one.sql`](supabase/migrations/006_start_document_numbers_at_one.sql) (starts ICS and PAR numbering at `000001`)
    - [`supabase/migrations/007_require_manual_document_numbers.sql`](supabase/migrations/007_require_manual_document_numbers.sql) (requires manually entered ICS and PAR numbers and disables automatic renumbering)
    - [`supabase/migrations/008_allow_manual_document_number_edits.sql`](supabase/migrations/008_allow_manual_document_number_edits.sql) (allows editing existing ICS and PAR numbers)
+   - [`supabase/migrations/009_add_par_fund_cluster.sql`](supabase/migrations/009_add_par_fund_cluster.sql) (adds a Fund Cluster to PAR records and sets existing records to `Trust Fund`)
 2. In **Authentication → Providers → Email**, disable **Allow new users to sign up** so only admins can create accounts.
 3. Create your first admin user in **Authentication → Users → Add user** (check **Auto Confirm User**), then promote them in **SQL Editor**:
    ```sql
