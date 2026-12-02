@@ -1398,19 +1398,6 @@
       content: "\f509";
     }
 
-    #adminBackupCard .card-header > div:first-child::before {
-      content: "\f019";
-    }
-
-    .backup-status {
-      padding: 0.9rem 1.6rem;
-    }
-
-    .backup-actions button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
     .role-badge,
     .status-badge {
       display: inline-flex;
@@ -2141,25 +2128,6 @@
             </div>
           </section>
 
-          <section class="card inventory-card" id="adminBackupCard">
-            <div class="card-header">
-              <div>
-                <h2>Record Backups</h2>
-                <p>Download complete ICS and PAR records as separate JSON files.</p>
-              </div>
-              <div class="card-actions backup-actions">
-                <button class="btn-outline" id="btnBackupICS" type="button">
-                  <i class="fas fa-download"></i> Download ICS Backup
-                </button>
-                <button class="btn-outline" id="btnBackupPAR" type="button">
-                  <i class="fas fa-download"></i> Download PAR Backup
-                </button>
-              </div>
-            </div>
-            <p class="backup-status text-muted" id="backupStatus" role="status" aria-live="polite">
-              Each backup includes every record and its stored fields.
-            </p>
-          </section>
         </div>
 
       </main>
@@ -3818,75 +3786,7 @@
       const createAccountForm = document.getElementById('createAccountForm');
       const createAccountError = document.getElementById('createAccountError');
       const btnSubmitCreateAccount = document.getElementById('btnSubmitCreateAccount');
-      const backupStatus = document.getElementById('backupStatus');
-      const backupButtons = [
-        document.getElementById('btnBackupICS'),
-        document.getElementById('btnBackupPAR')
-      ];
-
       let adminUsers = [];
-
-      async function downloadRecordBackup(recordType) {
-        if (!isAdmin || !backupStatus) return;
-
-        const table = recordType === 'ics' ? 'ics_records' : 'par_records';
-        const label = recordType.toUpperCase();
-        const pageSize = 500;
-        backupButtons.forEach((button) => {
-          if (button) button.disabled = true;
-        });
-        backupStatus.textContent = `Preparing ${label} backup…`;
-
-        try {
-          const records = [];
-          for (let offset = 0; ; offset += pageSize) {
-            const { data, error } = await supabaseClient
-              .from(table)
-              .select('*')
-              .order('created_at', { ascending: true })
-              .order('id', { ascending: true })
-              .range(offset, offset + pageSize - 1);
-
-            if (error) throw error;
-            if (!data) throw new Error('No record data was returned.');
-
-            records.push(...data);
-            if (data.length < pageSize) break;
-          }
-
-          const backup = {
-            exported_at: new Date().toISOString(),
-            record_type: label,
-            record_count: records.length,
-            records
-          };
-          const blob = new Blob([JSON.stringify(backup, null, 2)], {
-            type: 'application/json;charset=utf-8'
-          });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${label}_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          backupStatus.textContent = `Downloaded ${records.length} ${label} records.`;
-        } catch (error) {
-          backupStatus.textContent = `Unable to download ${label} backup: ${error?.message || 'Please try again.'}`;
-        } finally {
-          backupButtons.forEach((button) => {
-            if (button) button.disabled = false;
-          });
-        }
-      }
-
-      document.getElementById('btnBackupICS')?.addEventListener('click', () => {
-        downloadRecordBackup('ics');
-      });
-      document.getElementById('btnBackupPAR')?.addEventListener('click', () => {
-        downloadRecordBackup('par');
-      });
 
       function getFilteredUsers() {
         const q = (adminUserSearch?.value || '').trim().toLowerCase();
