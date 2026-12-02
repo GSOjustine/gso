@@ -1,27 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "redirects": [
     {
       "source": "/pages/register.html",
-      "destination": "/",
+      "destination": "/index.html",
       "permanent": true
     },
     {
       "source": "/pages/login.html",
-      "destination": "/",
+      "destination": "/index.html",
       "permanent": true
-    },
-    {
-      "source": "/pages/inventory",
-      "destination": "/inventory",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/inventory",
-      "destination": "/pages/inventory.html"
     }
   ],
   "headers": [

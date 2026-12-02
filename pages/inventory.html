@@ -1879,7 +1879,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <a href="/" class="nav-item" id="logoutLink" title="Log out">
+        <a href="../index.html" class="nav-item" id="logoutLink" title="Log out">
           <i class="fas fa-arrow-right-from-bracket"></i>
           <span>Log out</span>
         </a>
@@ -2330,7 +2330,7 @@
       }
 
       if (!authCtx) {
-        window.location.replace('/');
+        window.location.replace('../index.html');
         return;
       }
 
@@ -2488,7 +2488,7 @@
         logoutLink.addEventListener('click', async (e) => {
           e.preventDefault();
           await supabaseClient.auth.signOut().catch(() => {});
-          window.location.replace('/');
+          window.location.replace('../index.html');
         });
       }
 
