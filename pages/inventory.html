@@ -2145,7 +2145,7 @@
         <div class="modal-body">
           <div class="form-group">
             <label for="icsNo">ICS No.</label>
-            <input type="text" id="icsNo" placeholder="Leave blank to generate automatically">
+            <input type="text" id="icsNo" placeholder="Enter ICS No." required>
           </div>
           <div class="form-group">
             <label>Quantity</label>
@@ -2207,6 +2207,10 @@
       </div>
       <form id="parForm">
         <div class="modal-body">
+          <div class="form-group">
+            <label for="parNo">PAR No.</label>
+            <input type="text" id="parNo" placeholder="Enter PAR No." required>
+          </div>
           <div class="form-group">
             <label>Quantity</label>
             <input type="number" id="parQty" min="1" placeholder="e.g. 5" required>
@@ -2778,7 +2782,7 @@
         const custodianPosition = document.getElementById('icsCustodianPosition').value.trim();
         const price = document.getElementById('icsPrice').value.trim();
 
-        if (!qty || !unit || !desc || !itemNo || !life || !custodianName || !custodianOffice || !custodianPosition || !price) {
+        if (!icsNo || !qty || !unit || !desc || !itemNo || !life || !custodianName || !custodianOffice || !custodianPosition || !price) {
           icsError.textContent = 'Please fill in all fields.';
           return;
         }
@@ -2817,7 +2821,7 @@
             const res = await supabaseClient
               .from('ics_records')
               .insert({
-                ics_no: icsNo || null,
+                ics_no: icsNo,
                 qty: Number(qty),
                 unit: unit.slice(0, 50),
                 description: desc.slice(0, 500),
@@ -3231,6 +3235,8 @@
         if (record) {
           parEditingId = record.id;
           parModalTitle.textContent = 'Edit PAR Record';
+          document.getElementById('parNo').value = record.parNo || '';
+          document.getElementById('parNo').readOnly = true;
           document.getElementById('parQty').value = record.qty;
           document.getElementById('parUnit').value = record.unit;
           document.getElementById('parDesc').value = record.desc;
@@ -3244,6 +3250,7 @@
           parEditingId = null;
           parModalTitle.textContent = 'New PAR Record';
           parForm.reset();
+          document.getElementById('parNo').readOnly = false;
           document.getElementById('parDate').valueAsDate = new Date();
         }
         parModal.classList.add('open');
@@ -3280,6 +3287,7 @@
         e.preventDefault();
         parError.textContent = '';
 
+        const parNo = document.getElementById('parNo').value.trim();
         const qty = document.getElementById('parQty').value.trim();
         const unit = document.getElementById('parUnit').value.trim();
         const desc = document.getElementById('parDesc').value.trim();
@@ -3290,7 +3298,7 @@
         const office = document.getElementById('parOffice').value.trim();
         const position = document.getElementById('parPosition').value.trim();
 
-        if (!qty || !unit || !desc || !propNo || !date || !amount || !name || !office || !position) {
+        if (!parNo || !qty || !unit || !desc || !propNo || !date || !amount || !name || !office || !position) {
           parError.textContent = 'Please fill in all fields.';
           return;
         }
@@ -3329,6 +3337,7 @@
             const res = await supabaseClient
               .from('par_records')
               .insert({
+                par_no: parNo,
                 qty: Number(qty),
                 unit: unit.slice(0, 50),
                 description: desc.slice(0, 500),

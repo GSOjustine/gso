@@ -101,6 +101,7 @@ Wait ~20–30 seconds and refresh your Vercel URL to see your changes live.
    - [`supabase/migrations/004_add_ics_custodian_fields.sql`](supabase/migrations/004_add_ics_custodian_fields.sql)
    - [`supabase/migrations/005_add_par_received_by_fields.sql`](supabase/migrations/005_add_par_received_by_fields.sql) (adds PAR recipient name, office, and position columns to existing projects)
    - [`supabase/migrations/006_start_document_numbers_at_one.sql`](supabase/migrations/006_start_document_numbers_at_one.sql) (starts ICS and PAR numbering at `000001`)
+   - [`supabase/migrations/007_require_manual_document_numbers.sql`](supabase/migrations/007_require_manual_document_numbers.sql) (requires manually entered ICS and PAR numbers and disables automatic renumbering)
 2. In **Authentication → Providers → Email**, disable **Allow new users to sign up** so only admins can create accounts.
 3. Create your first admin user in **Authentication → Users → Add user** (check **Auto Confirm User**), then promote them in **SQL Editor**:
    ```sql
