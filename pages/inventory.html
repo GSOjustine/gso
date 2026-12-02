@@ -2174,7 +2174,11 @@
         <div class="modal-body">
           <div class="form-group">
             <label for="icsNo">ICS No.</label>
-            <input type="text" id="icsNo" placeholder="Enter ICS No." required>
+            <input type="text" id="icsNo" placeholder="Enter ICS No." aria-describedby="icsNoError" required>
+            <div class="field-error" id="icsNoError" role="alert" hidden>
+              <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+              <span></span>
+            </div>
           </div>
           <div class="form-group">
             <label>Quantity</label>
@@ -2680,6 +2684,8 @@
       const icsForm = document.getElementById('icsForm');
       const icsModalTitle = document.getElementById('icsModalTitle');
       const icsError = document.getElementById('icsError');
+      const icsNoInput = document.getElementById('icsNo');
+      const icsNoError = document.getElementById('icsNoError');
       const btnExportICS = document.getElementById('btnExportICS');
 
       let icsRecords = [];
@@ -2770,11 +2776,12 @@
 
       function openICSModal(record) {
         icsError.textContent = '';
+        clearIcsNoError();
         if (record) {
           icsEditingId = record.id;
           icsModalTitle.textContent = 'Edit ICS Record';
-          document.getElementById('icsNo').value = record.icsNo || '';
-          document.getElementById('icsNo').readOnly = true;
+          icsNoInput.value = record.icsNo || '';
+          icsNoInput.readOnly = false;
           document.getElementById('icsQty').value = record.qty;
           document.getElementById('icsUnit').value = record.unit;
           document.getElementById('icsDesc').value = record.desc;
@@ -2788,9 +2795,22 @@
           icsEditingId = null;
           icsModalTitle.textContent = 'New ICS Record';
           icsForm.reset();
-          document.getElementById('icsNo').readOnly = false;
+          icsNoInput.readOnly = false;
         }
         icsModal.classList.add('open');
+      }
+
+      function clearIcsNoError() {
+        icsNoError.hidden = true;
+        icsNoError.querySelector('span').textContent = '';
+        icsNoInput.removeAttribute('aria-invalid');
+      }
+
+      function showDuplicateIcsNoError(icsNo) {
+        icsNoError.querySelector('span').textContent = `ICS No. "${icsNo}" is already in use. Enter a different number to continue.`;
+        icsNoError.hidden = false;
+        icsNoInput.setAttribute('aria-invalid', 'true');
+        icsNoInput.focus();
       }
 
       function closeICSModal() {
@@ -2799,12 +2819,14 @@
 
       document.getElementById('btnNewICS').addEventListener('click', () => openICSModal(null));
       icsSearch.addEventListener('input', renderICS);
+      icsNoInput.addEventListener('input', clearIcsNoError);
 
       icsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         icsError.textContent = '';
+        clearIcsNoError();
 
-        const icsNo = document.getElementById('icsNo').value.trim();
+        const icsNo = icsNoInput.value.trim();
         const qty = document.getElementById('icsQty').value.trim();
         const unit = document.getElementById('icsUnit').value.trim();
         const desc = document.getElementById('icsDesc').value.trim();
@@ -2827,6 +2849,10 @@
           icsError.textContent = 'Price cannot be negative.';
           return;
         }
+        if (icsRecords.some((record) => record.icsNo === icsNo && record.id !== icsEditingId)) {
+          showDuplicateIcsNoError(icsNo);
+          return;
+        }
 
         const saveBtn = icsForm.querySelector('button[type="submit"]');
         if (saveBtn) saveBtn.disabled = true;
@@ -2837,6 +2863,7 @@
             const res = await supabaseClient
               .from('ics_records')
               .update({
+                ics_no: icsNo,
                 qty: Number(qty),
                 unit: unit.slice(0, 50),
                 description: desc.slice(0, 500),
@@ -2872,9 +2899,13 @@
 
           if (err) {
             const custodianColumns = ['custodian_name', 'custodian_office', 'custodian_position'];
-            const missingCustodianColumn = custodianColumns.find((column) => err.message.includes(column));
+            const missingCustodianColumn = custodianColumns.find((column) => err.message && err.message.includes(column));
+            const duplicateIcsNumber = err.code === '23505'
+              && (err.constraint === 'ics_records_ics_no_key' || (err.message && err.message.includes('ics_records_ics_no_key')));
 
-            if (missingCustodianColumn && err.code === 'PGRST204') {
+            if (duplicateIcsNumber) {
+              showDuplicateIcsNoError(icsNo);
+            } else if (missingCustodianColumn && err.code === 'PGRST204') {
               icsError.textContent = `Supabase cannot find ${missingCustodianColumn}. In the SQL Editor for the same project configured in Vercel, run the full supabase/migrations/004_add_ics_custodian_fields.sql migration (it adds the columns and reloads the API schema cache), then refresh this page.`;
             } else if (missingCustodianColumn && err.code === '42703') {
               icsError.textContent = `The connected Supabase database does not have ${missingCustodianColumn}. Run supabase/migrations/004_add_ics_custodian_fields.sql in the SQL Editor for the same project configured in Vercel.`;
@@ -3272,7 +3303,7 @@
           parEditingId = record.id;
           parModalTitle.textContent = 'Edit PAR Record';
           parNoInput.value = record.parNo || '';
-          parNoInput.readOnly = true;
+          parNoInput.readOnly = false;
           document.getElementById('parQty').value = record.qty;
           document.getElementById('parUnit').value = record.unit;
           document.getElementById('parDesc').value = record.desc;
@@ -3361,7 +3392,7 @@
           parError.textContent = 'Amount cannot be negative.';
           return;
         }
-        if (!parEditingId && parRecords.some((record) => record.parNo === parNo)) {
+        if (parRecords.some((record) => record.parNo === parNo && record.id !== parEditingId)) {
           showDuplicateParNoError(parNo);
           return;
         }
@@ -3375,6 +3406,7 @@
             const res = await supabaseClient
               .from('par_records')
               .update({
+                par_no: parNo,
                 qty: Number(qty),
                 unit: unit.slice(0, 50),
                 description: desc.slice(0, 500),
