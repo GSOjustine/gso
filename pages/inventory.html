@@ -2875,8 +2875,14 @@
                 price: Number(price),
                 updated_by: currentUser.id
               })
-              .eq('id', icsEditingId);
+              .eq('id', icsEditingId)
+              .select('ics_no')
+              .single();
             err = res.error;
+            if (!err && (!res.data || res.data.ics_no !== icsNo)) {
+              icsError.textContent = 'ICS No. was not changed by the database. Run supabase/migrations/008_allow_manual_document_number_edits.sql in the SQL Editor for the connected Supabase project, then try again.';
+              return;
+            }
           } else {
             const res = await supabaseClient
               .from('ics_records')
@@ -3418,8 +3424,14 @@
                 received_by_position: position.slice(0, 200),
                 updated_by: currentUser.id
               })
-              .eq('id', parEditingId);
+              .eq('id', parEditingId)
+              .select('par_no')
+              .single();
             err = res.error;
+            if (!err && (!res.data || res.data.par_no !== parNo)) {
+              parError.textContent = 'PAR No. was not changed by the database. Run supabase/migrations/008_allow_manual_document_number_edits.sql in the SQL Editor for the connected Supabase project, then try again.';
+              return;
+            }
           } else {
             const res = await supabaseClient
               .from('par_records')
