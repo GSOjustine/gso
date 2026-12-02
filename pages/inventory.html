@@ -2144,6 +2144,10 @@
       <form id="icsForm">
         <div class="modal-body">
           <div class="form-group">
+            <label for="icsNo">ICS No.</label>
+            <input type="text" id="icsNo" placeholder="Leave blank to generate automatically">
+          </div>
+          <div class="form-group">
             <label>Quantity</label>
             <input type="number" id="icsQty" min="1" placeholder="e.g. 5" required>
           </div>
@@ -2732,6 +2736,8 @@
         if (record) {
           icsEditingId = record.id;
           icsModalTitle.textContent = 'Edit ICS Record';
+          document.getElementById('icsNo').value = record.icsNo || '';
+          document.getElementById('icsNo').readOnly = true;
           document.getElementById('icsQty').value = record.qty;
           document.getElementById('icsUnit').value = record.unit;
           document.getElementById('icsDesc').value = record.desc;
@@ -2745,6 +2751,7 @@
           icsEditingId = null;
           icsModalTitle.textContent = 'New ICS Record';
           icsForm.reset();
+          document.getElementById('icsNo').readOnly = false;
         }
         icsModal.classList.add('open');
       }
@@ -2760,6 +2767,7 @@
         e.preventDefault();
         icsError.textContent = '';
 
+        const icsNo = document.getElementById('icsNo').value.trim();
         const qty = document.getElementById('icsQty').value.trim();
         const unit = document.getElementById('icsUnit').value.trim();
         const desc = document.getElementById('icsDesc').value.trim();
@@ -2809,6 +2817,7 @@
             const res = await supabaseClient
               .from('ics_records')
               .insert({
+                ics_no: icsNo || null,
                 qty: Number(qty),
                 unit: unit.slice(0, 50),
                 description: desc.slice(0, 500),
